@@ -3,7 +3,8 @@
 ## Preparar a composição
 
 1. Preserve as capturas originais. Reutilize um projeto Remotion disponível ou
-   faça a composição em diretório de trabalho separado da aplicação. Verifique
+   faça a composição em diretório de trabalho separado da aplicação. Para
+   capturas de aplicação web, copie o modelo de `assets/modelo-remotion`. Verifique
    o renderizador disponível antes de depender dele. Se houver impedimento,
    informe o limite e disponibilize a evidência base que estiver pronta.
 2. Use as capturas da aplicação como fundo. Em vídeo ou GIF existente, use o

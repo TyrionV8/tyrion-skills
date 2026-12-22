@@ -1,0 +1,22 @@
+{"tema": "escuro", "aba": "localhost", "passos": [
+  {"nav": "http://localhost:4200/registro/4", "espera": 9000},
+  {"foto": true, "etapa": "Estado inicial", "legenda": "Registro aberto na versão atual (5)", "pausa": 3200,
+   "realces": [
+     {"textoNo": "Versão: 5", "rotulo": "Versão atual: 5", "lado": "direita"},
+     {"sel": "button.exportar", "rotulo": "Botão único de exportação"}
+   ]},
+  {"downloads": "/caminho/da/evidencia/downloads/1"},
+  {"alvo": {"sel": "button.exportar", "rotulo": "Exportar (.txt)"}, "espera": 2500,
+   "etapa": "Exportar", "legenda": "Exportar: o arquivo é gerado com a versão atual", "pausa": 3600,
+   "realces": [{"textoNo": "gerado com a versão atual.", "rotulo": "Confirmação", "lupa": true}]},
+  {"nav": "file:///caminho/da/evidencia/downloads/1/arquivo-versao-5.txt", "espera": 1500},
+  {"js": "document.querySelector('pre').style.fontSize = '22px'", "espera": 400},
+  {"foto": true, "etapa": "Arquivo", "legenda": "Arquivo baixado: versão 5 no cabeçalho", "pausa": 4400,
+   "semPonteiro": true, "arquivo": "arquivo-versao-5.txt",
+   "realces": [{"unir": [{"textoNo": "Versão escolhida: 5"}, {"textoNo": "versão de origem: 5"}], "rotulo": "Versão 5 no cabeçalho", "lado": "direita"}]},
+  {"nav": "http://localhost:4200/registro/4", "espera": 9000},
+  {"js": "[...document.querySelectorAll('#historico li')].find(li => li.innerText.includes('Versão 2 ·')).querySelector('button').setAttribute('data-evidencia', 'v2')", "espera": 300},
+  {"alvo": {"sel": "[data-evidencia=v2]", "rotulo": "Consultar a versão 2"}, "espera": 3500,
+   "etapa": "Versão anterior", "legenda": "Versão 2 aberta: a tela avisa qual versão será exportada", "pausa": 4800,
+   "realces": [{"sel": ".faixa-versao", "rotulo": "Aviso", "lupa": true}]}
+]}

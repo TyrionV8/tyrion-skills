@@ -32,7 +32,10 @@ formato do material existente ou use GIF para uma nova captura.
   ficar legível. Preserve mensagens, rótulos e estados, inclusive os inesperados.
 
 Leia [Montar e verificar com Remotion](references/montar-no-remotion.md) para
-preparar a composição, sincronizar o ponteiro e validar a saída.
+preparar a composição, sincronizar o ponteiro e validar a saída. Para o fluxo de
+uma aplicação web, parta do [modelo validado](assets/modelo-remotion/LEIAME.md):
+roteiro de captura com coordenadas, composição com faixa de etapas, seta, contorno,
+ponteiro, escurecimento e lupa, pranchas de revisão e exemplos do resultado.
 
 Exemplo de invocação. “Use `$capturar-evidencia-remotion` para tentar salvar este
 cadastro na aplicação local. Destaque o clique e a mensagem que aparecer.”
