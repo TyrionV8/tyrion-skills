@@ -68,7 +68,7 @@ class Cartao(unittest.TestCase):
     def test_cada_momento_mostra_sessao_e_origem(self):
         for saida in (c.texto(EXEMPLO), c.visual(EXEMPLO)):
             for m in EXEMPLO["historia"]:
-                self.assertLess(saida.index(m["fato"]), saida.index(m["sessao"]))
+                self.assertLess(saida.index(m["sessao"]), saida.index(m["fato"]))
                 self.assertIn(m["origem"], saida)
         def momento(**campos):
             return self.com(historia=[{**EXEMPLO["historia"][0], **campos}] + EXEMPLO["historia"][1:])
@@ -78,6 +78,20 @@ class Cartao(unittest.TestCase):
         # Título vem do aplicativo: pode citar arquivo, e o longo é cortado na exibição.
         self.assertEqual(momento(sessao="Ajustar leiame.md " * 9), [])
         self.assertLessEqual(len(c.nome_sessao({"sessao": "palavra " * 30})), c.LETRAS_SESSAO)
+
+    def test_momentos_da_mesma_conversa_saem_juntos_sem_repetir_nome_nem_data(self):
+        def m(data, fato, sessao):
+            return {"data": data, "fato": fato, "sessao": sessao, "origem": "Codex"}
+        dados = {**EXEMPLO, "historia": [m("10/04", "Quis um.", "Primeira"), m("10/04", "Quis dois.", "Primeira"),
+                                         m("11/04", "Quis três.", "Primeira"), m("11/04", "Quis quatro.", "Segunda"),
+                                         m("12/04", "Quis cinco.", "Primeira")]}
+        self.assertEqual(c.conferir(dados), [])
+        # Voltar à primeira conversa abre outro bloco, para manter a ordem das datas.
+        self.assertIn("- Codex: *Primeira*  \n  **10/04** Quis um.  \n  Quis dois.  \n  **11/04** Quis três.\n"
+                      "- Codex: *Segunda*  \n  **11/04** Quis quatro.\n"
+                      "- Codex: *Primeira*  \n  **12/04** Quis cinco.", c.texto(dados))
+        visual = c.visual(dados)
+        self.assertEqual([visual.count(x) for x in ("Primeira", "Segunda", "10/04", "11/04", "12/04")], [2, 1, 1, 2, 1])
 
     def test_visual_escapa_conteudo(self):
         saida = c.visual({**EXEMPLO, "resumo": "<script>x</script>"})

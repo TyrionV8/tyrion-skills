@@ -83,7 +83,8 @@ saída inteira como conteúdo do desenho, sem alterar. Não repita o cartão em 
 - Cada frase precisa fazer sentido para quem esqueceu o assunto. Troque o nome interno
   pelo que ele significa: "a aparência que você escolheu", não "a opção 23".
 - Uma ideia por frase. Sem ressalvas de auditoria, como "a conversa registra que".
-- Cada momento leva a sessão em que ele **aconteceu**; confira a data da mensagem. Sem
+- Cada momento leva a sessão em que ele **aconteceu**; confira a data da mensagem. Preencha
+  todos por inteiro, em ordem de data: o programa junta os da mesma conversa. Sem
   título no aplicativo, escreva `sem título: "início do primeiro pedido"`.
 - `sugestoes` traz de uma a três ações, a mais recomendada primeiro. Diga por que fazer
   **agora**, sem repetir `falta` nem `decisao`. Prefira correções pequenas que você pode

@@ -16,12 +16,14 @@ Campos:
   decisao   {"pergunta", "motivo"}; omitir se nada depender da pessoa
   falta     lista de {"item", "precisa", "icone"}; icone é opcional (nome Tabler)
   historia  lista de {"data": "DD/MM", "fato", "sessao", "origem"}; sessao é o título que a
-            pessoa vê no aplicativo e origem é Codex, Claude ou Antigravity
+            pessoa vê no aplicativo e origem é Codex, Claude ou Antigravity. Momentos
+            seguidos da mesma sessão saem juntos, sem repetir o nome nem a data
   sugestoes lista de {"acao", "porque", "quem"}, da mais recomendada para a menos; quem é
             "agente" (pode ser feita agora) ou "pessoa" (depende dela)
 """
 import argparse
 from html import escape
+from itertools import groupby
 import json
 import re
 import sys
@@ -124,6 +126,18 @@ def nome_sessao(momento):
     return nome if len(nome) <= LETRAS_SESSAO else nome[:LETRAS_SESSAO - 1].rstrip() + "…"
 
 
+def conversas(historia):
+    """[(origem, título, [(data ou "" se repetida, fato), ...]), ...], na ordem recebida."""
+    blocos = []
+    for (origem, titulo), momentos in groupby(historia, key=lambda m: (m["origem"], nome_sessao(m))):
+        linhas, anterior = [], None
+        for m in momentos:
+            linhas.append(("" if m["data"] == anterior else m["data"], m["fato"]))
+            anterior = m["data"]
+        blocos.append((origem, titulo, linhas))
+    return blocos
+
+
 def texto(d):
     linhas = [f"**{d['assunto']}** · {d['estado']}", "", d["resumo"]]
     if d.get("decisao"):
@@ -132,7 +146,9 @@ def texto(d):
         linhas.append("")
         linhas += [f"- **{f['item']}**  \n  {f['precisa']}" for f in d["falta"]]
     linhas += ["", f"**{TITULO_HISTORIA}**", ""]
-    linhas += [f"- **{m['data']}** {m['fato']}  \n  {m['origem']}: *{nome_sessao(m)}*" for m in d["historia"]]
+    for origem, titulo, momentos in conversas(d["historia"]):
+        fatos = [f"**{data}** {fato}" if data else fato for data, fato in momentos]
+        linhas.append("  \n  ".join([f"- {origem}: *{titulo}*"] + fatos))
     linhas += ["", f"**{TITULO_SUGESTOES}**", ""]
     linhas += [f"{i}. **{s['acao']}** ({QUEM[s['quem']].lower()})  \n   {s['porque']}"
                for i, s in enumerate(d["sugestoes"], 1)]
@@ -145,12 +161,13 @@ ESTILO = """<style>
 .row p,.ev p{margin:0;font-size:15px;line-height:1.6}
 .sub{color:var(--text-secondary)}
 .ev{display:grid;grid-template-columns:auto 17px minmax(0,1fr);gap:0 10px}
-.ev time{font-size:13px;line-height:24px;color:var(--text-secondary);text-align:right;min-width:42px}
+.ev time{font-size:13px;line-height:24px;color:var(--text-secondary);text-align:right}
 .ev .ln{display:flex;flex-direction:column;align-items:center}
 .ev .dot{width:9px;height:9px;border-radius:50%;background:var(--border-stronger);margin-top:8px;flex:none}
-.ev .bar{width:1px;flex:1;background:var(--border-strong);margin-top:4px}
-.ev p{padding-bottom:14px}
-.ev .ses{display:block;font-size:13px;color:var(--text-secondary)}
+.ev .bar{width:1px;flex:1;background:var(--border-strong)}
+.ev .dot+.bar{margin-top:4px}
+.ev p{padding-bottom:4px}
+.ev .ses{font-size:13px;line-height:24px;padding:0;color:var(--text-secondary)}
 .ev .ses b{font-weight:500;color:var(--text-primary)}
 .num{min-width:20px;font-size:15px;line-height:24px;font-weight:500;color:var(--text-accent);text-align:center}
 .quem{font-size:12px;color:var(--text-secondary);background:var(--bg-neutral);padding:2px 8px;border-radius:var(--radius);white-space:nowrap}
@@ -183,13 +200,16 @@ def visual(d):
     titulo = ('<h4 style="margin:14px 0 10px;padding-top:16px;border-top:0.5px solid var(--border);'
               'font-size:16px;font-weight:500">{}</h4>')
     partes.append(titulo.format(TITULO_HISTORIA))
-    ultimo = len(d["historia"]) - 1
-    for i, m in enumerate(d["historia"]):
-        barra = "" if i == ultimo else '<span class="bar"></span>'
-        fim = ' style="padding-bottom:4px"' if i == ultimo else ""
-        partes.append(f'<div class="ev"><time>{escape(m["data"])}</time><span class="ln"><span class="dot"></span>{barra}'
-                      f'</span><p{fim}>{escape(m["fato"])}<span class="ses"><b>{escape(m["origem"])}</b> · '
-                      f'{escape(nome_sessao(m))}</span></p></div>')
+    largura = 72 if any(len(m["data"]) > 5 for m in d["historia"]) else 42
+    linha = ('<div class="ev"><time style="min-width:' + str(largura) + 'px">{}</time><span class="ln">{}'
+             '<span class="bar"></span></span>{}</div>')
+    blocos = conversas(d["historia"])
+    for i, (origem, nome, momentos) in enumerate(blocos):
+        partes.append(linha.format("", '<span class="dot"></span>',
+                                   f'<p class="ses"><b>{escape(origem)}</b> · {escape(nome)}</p>'))
+        for j, (data, fato) in enumerate(momentos):
+            fim = ' style="padding-bottom:16px"' if j == len(momentos) - 1 and i < len(blocos) - 1 else ""
+            partes.append(linha.format(escape(data), "", f'<p{fim}>{escape(fato)}</p>'))
     partes.append(titulo.format(TITULO_SUGESTOES))
     for i, s in enumerate(d["sugestoes"], 1):
         borda = ' style="border-top:0;padding-top:0"' if i == 1 else ""
